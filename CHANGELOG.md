@@ -5,6 +5,13 @@ All notable changes to flate-nv are recorded here. The format is
 package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 with the pre-1.0 rule that a breaking change bumps the MINOR number.
 
+## 0.1.2 — 2026-12-02
+
+### Changed
+
+- `flatecheck.crc32_update` folds with crc-nv's `crc.crc32().update`, and the private `crc_table` is gone, 13 lines.  The package depends on crc-nv `^0.2.0`.  The answers are unchanged, the running register is the same, and 20,000 updates of 64 bytes and one pass over 4 MB take as long as before.
+- `tests/coverage.sh` counts the files under this package's `src/` only, so the modules of a dependency no longer enter the percentage.
+
 ## 0.1.1 — 2026-10-30
 
 ### Fixed

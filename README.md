@@ -201,8 +201,10 @@ a small device.
 
 ## Related packages
 
-This package has no dependencies. The bit reader, the Huffman decoder and both
-checksums are hand-written passes over bytes the caller already holds.
+This package depends on [crc-nv](https://novo-lang.org/packages/crc-nv), which
+folds the CRC32 of the gzip trailer and of `flatecheck.crc32_update`. The bit
+reader, the Huffman decoder and the Adler-32 are hand-written passes over bytes
+the caller already holds.
 
 [zip-nv](https://novo-lang.org/packages/zip-nv) is built on it: a ZIP entry is a
 raw DEFLATE stream with the archive's own headers around it.

@@ -1,6 +1,6 @@
 [package]
 name        = "flate-nv"
-version     = "0.1.1"
+version     = "0.1.2"
 description = "DEFLATE with the gzip and zlib wrappers, decoded and encoded without performing anything: a feed-and-drain decoder the host pumps, an encoder that returns bytes, the two container headers as typed values, CRC32 and Adler-32 as the checks each container demands, compression levels as a value rather than a magic integer, and errors that name the byte offset in the compressed stream."
 license     = "Apache-2.0"
 
@@ -32,7 +32,10 @@ novo        = ">= 0.22.0"
 "README.md" = "Deflating and inflating without touching a stream"
 
 [dependencies]
-# None.  The bit reader, the Huffman decoder and both checksums are
-# hand-written passes over bytes the caller already holds, and a general
-# bit-stream package would cost a call per code on the decoder's hot
-# path.
+# The CRC-32 of the gzip trailer and of `flatecheck.crc32_update`, which crc-nv
+# folds with a table built once per call.
+crc-nv = "^0.2.0"
+
+# The bit reader, the Huffman decoder and the Adler-32 are hand-written
+# passes over bytes the caller already holds, and a general bit-stream
+# package would cost a call per code on the decoder's hot path.

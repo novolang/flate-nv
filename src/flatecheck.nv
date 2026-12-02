@@ -33,6 +33,8 @@
 // this package should fix: a zlib stream whose trailer this package
 // filled with a CRC32 would be a zlib stream nothing else could read.
 
+use crc
+
 // A CRC32 in progress: the IEEE 802.3 polynomial, reflected, as gzip,
 // PNG and ZIP all use it.
 //
@@ -67,6 +69,9 @@ pub fn crc32() -> Crc32
 // Fold the next chunk in, and get back the checksum to fold the chunk
 // after it into.
 //
+// The fold is crc-nv's `crc.crc32()`, which builds its table once for
+// the call.
+//
 // Splitting the input anywhere gives the same answer as not splitting
 // it — that is the whole property a rolling checksum has, and it is
 // what lets a decoder verify a trailer without ever holding the
@@ -80,12 +85,7 @@ pub fn crc32() -> Crc32
 //     println("${flatecheck.crc32_value(c)}")
 // ```
 pub fn crc32_update(c: Crc32, data: Bytes) -> Crc32
-    let table = crc_table()
-    var reg = c.running
-    for i in 0..bytes.len(data)
-        let b = bytes.byte_at(data, i) ?? 0
-        reg = table[(reg ^ b) & 0xFF] ^ (reg >>> 8)
-    Crc32 { running: reg }
+    Crc32 { running: crc.crc32().update(c.running, data) }
 
 // The finished checksum, as the 32-bit unsigned value a trailer
 // carries.
@@ -215,18 +215,3 @@ fn min_int(a: Int, b: Int) -> Int
     if a < b
         return a
     b
-
-// The 256-entry table of the reflected IEEE 802.3 polynomial
-// `0xEDB88320`: entry `n` is the remainder of the byte `n` fed least
-// significant bit first.
-fn crc_table() -> [Int]
-    var out: [Int] = []
-    for n in 0..256
-        var r = n
-        for _bit in 0..8
-            if (r & 1) == 1
-                r = (r >>> 1) ^ 0xEDB88320
-            else
-                r = r >>> 1
-        list.push(out, r)
-    out
